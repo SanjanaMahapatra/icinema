@@ -1,10 +1,9 @@
 CREATE SCHEMA IF NOT EXISTS `i_cinema`;
-USE `i_cinema`;
 
 DROP TABLE IF EXISTS Cards;
 
 CREATE TABLE Cards (
-    card_id INT AUTO_INCREMENT PRIMARY KEY,
+    card_id INT SERIAL PRIMARY KEY,
     booking_id INT NOT NULL,
     card_number VARCHAR(16) NOT NULL,
     expiry_date DATE NOT NULL,

@@ -1,5 +1,4 @@
 CREATE SCHEMA IF NOT EXISTS `i_cinema`;
-USE `i_cinema`;
 
 -- Drop tables if they exist
 DROP TABLE IF EXISTS movie_languages;
@@ -9,7 +8,7 @@ DROP TABLE IF EXISTS movies;
 
 -- Create movies table
 CREATE TABLE movies (
-    movie_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    movie_id BIGINT SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     release_date DATE NOT NULL,
     duration TIME NOT NULL,
@@ -48,7 +47,7 @@ INSERT INTO movies (name, release_date, duration, rating, censor_rating, descrip
 
 -- Create ratings table
 CREATE TABLE ratings (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT SERIAL PRIMARY KEY,
     movie_id BIGINT NOT NULL,
     user_id BIGINT NOT NULL,
     rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),

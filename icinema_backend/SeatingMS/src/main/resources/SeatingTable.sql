@@ -1,10 +1,9 @@
 CREATE SCHEMA IF NOT EXISTS `i_cinema`;
-USE `i_cinema`;
 DROP TABLE if exists seats;
 
 
 CREATE TABLE seats (
-    seating_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    seating_id BIGINT SERIAL PRIMARY KEY,
     theatre_id BIGINT NOT NULL,
     show_id BIGINT NOT NULL,
     seat_number VARCHAR(3) NOT NULL,

@@ -1,11 +1,10 @@
 CREATE SCHEMA IF NOT EXISTS `i_cinema`;
-USE `i_cinema`;
 
 DROP TABLE IF EXISTS bookings_bookedseats;
 DROP TABLE IF EXISTS bookings;
 
 CREATE TABLE bookings (
-    booking_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    booking_id BIGINT SERIAL PRIMARY KEY,
     user_id INT,
     show_id INT,
     movie_id BIGINT ,

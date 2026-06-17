@@ -1,11 +1,10 @@
 CREATE SCHEMA IF NOT EXISTS `i_cinema`;
-USE `i_cinema`;
 
 DROP TABLE if exists shows;
 DROP TABLE if exists theatres;
 
 CREATE TABLE theatres (
-    theatre_id INT AUTO_INCREMENT PRIMARY KEY,
+    theatre_id INT SERIAL PRIMARY KEY,
     theatre_name VARCHAR(255) NOT NULL,
     movie_id BIGINT NOT NULL,
     location VARCHAR(255) NOT NULL,
