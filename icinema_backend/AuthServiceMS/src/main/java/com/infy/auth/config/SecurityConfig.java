@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -21,17 +22,29 @@ import com.infy.auth.filter.AuthenticationFilter;
 @EnableWebSecurity
 public class SecurityConfig {
 
-	@Autowired
-	UserDetailsService userDetailsService;
-	
+	private final UserDetailsService userDetailsService;
+
 	@Autowired
 	BCryptPasswordEncoder passwordEncoder;
-	
-	@Autowired
-	private AuthenticationEntryPoint authenticationEntryPoint;
-	
-	@Autowired
-	private AuthenticationFilter authenticationFilter;
+	private final AuthenticationEntryPoint authenticationEntryPoint;
+	private final AuthenticationFilter authenticationFilter;
+
+	public SecurityConfig(UserDetailsService userDetailsService,
+						  BCryptPasswordEncoder passwordEncoder,
+						  AuthenticationEntryPoint authenticationEntryPoint,
+						  AuthenticationFilter authenticationFilter) {
+		this.userDetailsService = userDetailsService;
+		this.passwordEncoder = passwordEncoder;
+		this.authenticationEntryPoint = authenticationEntryPoint;
+		this.authenticationFilter = authenticationFilter;
+	}
+
+	@Bean
+	public DaoAuthenticationProvider authenticationProvider() {
+		DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+		authProvider.setPasswordEncoder(passwordEncoder);
+		return authProvider;
+	}
 
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
@@ -39,18 +52,11 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public DaoAuthenticationProvider authenticationProvider() {
-		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-		provider.setPasswordEncoder(passwordEncoder);
-		provider.setUserDetailsService(userDetailsService);
-		return provider;
-	}
-
-	@Bean
 	@SuppressWarnings("deprecation")
 	public SecurityFilterChain configure(HttpSecurity http) throws Exception {
-		http.csrf(csrf -> csrf.disable())
-				.authorizeRequests(requests -> requests.requestMatchers("/user/register", "/user/login", "/actuator/health").permitAll()
+		http.authenticationProvider(authenticationProvider())
+				.csrf(csrf -> csrf.disable())
+				.authorizeHttpRequests(requests -> requests.requestMatchers("/user/register", "/user/login", "/actuator/health").permitAll()
 						.anyRequest().authenticated())
 				.exceptionHandling(handling -> handling.authenticationEntryPoint(authenticationEntryPoint))
 				.sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
